@@ -10,7 +10,7 @@ The browser fetches everything directly, and polling pauses while the tab is hid
 
 | On the page | Source | Refresh |
 |---|---|---|
-| Live chain strip, throughput (TPS), block height, active chains | `blocksFromDepth` on `https://graphql.chaddex.com/graphql/v0` | 10 s |
+| Live chain strip, throughput (TPS), block height | `blocksFromDepth` on `https://graphql.chaddex.com/graphql/v0` | 10 s |
 | What's in the latest transactions | `transactions` (latest 500) on the same endpoint | 60 s |
 | Hashrate | `networkInfo` on the same endpoint | 2 min |
 | Node map, node counts and the node table | `https://nodes.denascan.com/api/nodes` | 5 min |
@@ -18,6 +18,9 @@ The browser fetches everything directly, and polling pauses while the tab is hid
 | Capacity used | Throughput (above) divided by 408 TPS, the peak from the [mainnet stress test](https://kadena.ws/tps/) | 10 s |
 | Orphan rate, 24h | `/data/orphans24h`, written every 10 minutes by `server/orphan-rate.py` from a public node's block headers | 30 s |
 | Nodes on the latest version | Share of reachable nodes on the newest version in the node crawl | 5 min |
+| Chain sync | Time since each chain's newest block and the height spread, from the node and the indexer; a notice when a chain goes 3 minutes without a block | 5 s |
+| Live blocks and the latest-blocks list | Server-sent `header/updates` from node.kadena.ws, else a public node that streams; the indexer adds miners | as blocks arrive |
+| Small charts | `/data/history.json`, one point every 10 minutes from `server/history.py` | 10 min |
 | Miner rewards, 24h | Block reward from the coinbase of the newest 20 blocks (GraphQL indexer) × 57,600 blocks a day; USD from Gate.io KDA/USDT | 10 min (price 5 min) |
 | Mining break-even price | Antminer KA3 (166 TH/s, 3,150 W, same figures as kadena.ws/mining) electricity cost at the chosen price per kWh ÷ the KDA it earns a day at the current hashrate | follows hashrate, reward and price |
 

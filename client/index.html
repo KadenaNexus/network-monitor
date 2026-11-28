@@ -33,7 +33,7 @@
 :root{
   --ink:#FFFFFF; --panel:#F2F6F7; --line:#D6E0E4;
   --sand:#123A48; --mist:#4F6B76; --faint:#5E737C;
-  --teal:#1C637B; --teal-soft:#D8E8EE; --orange:#E2710A; --orange-soft:#FBE6D3;--green:#1F8A4C;
+  --teal:#1C637B; --teal-soft:#D8E8EE; --orange:#E2710A; --orange-soft:#FBE6D3;--green:#1F8A4C;--red:#C2362B;
   --deep:#123A48; --grey:#B7C4CA;
   --c-label:#8AA0A9; --c-lane1:#EEF3F5; --c-lane2:#E4ECEF; --c-block:#1C637B; --c-new:#E2710A; --c-empty:#B7C4CA;
   --mix3:#5B9BB0; --mix4:#F2A65E;
@@ -50,7 +50,7 @@
 :root:not([data-theme="light"]):where(.sys-dark){
   --ink:#0F2730; --panel:#173845; --line:#27495A;
   --sand:#EAF2F5; --mist:#A9C0CA; --faint:#7A95A1;
-  --teal:#5FB3CF; --teal-soft:#1E4252; --orange:#F0893A; --orange-soft:#4A2F17;--green:#4CC38A;
+  --teal:#5FB3CF; --teal-soft:#1E4252; --orange:#F0893A; --orange-soft:#4A2F17;--green:#4CC38A;--red:#F06B5F;
   --deep:#0B1D24; --grey:#4F6B76;
   --c-label:#7A95A1; --c-lane1:#173845; --c-lane2:#1B3F4D; --c-block:#5FB3CF; --c-new:#F0893A; --c-empty:#4F6B76;
   --mix3:#8CCBDF; --mix4:#F6B57A;
@@ -150,11 +150,33 @@ p{margin:0}
 .stat:nth-child(7){border-left:0;padding-left:0}
 .stat:nth-child(11){grid-column:span 2}
 .stat .s.up{color:var(--teal)}
+.spark{margin-top:.45rem;color:var(--teal);max-width:180px}
+.spark[hidden]{display:none}
+.spark svg{display:block;width:100%;height:26px;overflow:visible}
+.spark .cap{display:flex;justify-content:space-between;font-size:.72rem;color:var(--faint);margin-top:.1rem}
 .stat select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:0 .2rem;margin:0 .15rem}
 .stat .s.paused{color:var(--orange)}
 .pips{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-top:.5rem;max-width:150px}
 .pips span{height:8px;border-radius:1px;background:var(--grey)}
 .pips span.on{background:var(--teal)}
+.pips span.mid{background:var(--orange)}
+.pips span.off{background:var(--red)}
+.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{color:var(--orange)}100%{color:var(--sand)}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}}
+.stall{margin:1.2rem 0 0;padding:.8rem 1rem;border-left:3px solid var(--red);background:var(--orange-soft);color:var(--sand);border-radius:6px;font-size:.95rem}
+.stall[hidden]{display:none}
+.feed{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:.9rem}
+.feed .tl{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem;color:var(--faint);margin-bottom:.3rem}
+.feed table{width:100%;min-width:0;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.feed th{font-weight:500;color:var(--faint);text-align:left;padding:.3rem .4rem;border-bottom:1px solid var(--line)}
+.feed td{padding:.32rem .4rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.feed th:first-child,.feed td:first-child{padding-left:0}
+.feed .r{text-align:right}
+.feed tr.new td{animation:newrow 2s ease-out}
+@keyframes newrow{0%{background:var(--orange-soft)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.feed tr.new td{animation:none}}
+@media (max-width:560px){.feed .miner{display:none}}
 @media (max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(10){border-left:0;padding-left:0}.stat:nth-child(4){border-left:0;padding-left:0}.stat:nth-child(n+4){border-top:1px solid var(--line)}}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;padding-left:0!important}.stat:nth-child(odd){padding-right:.8rem}.stat:nth-child(even){padding-left:.8rem!important;border-left:1px solid var(--line)!important}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
 
@@ -384,18 +406,19 @@ footer a:hover{color:var(--sand)}
       </div>
 
       <div class="stats">
-        <div class="stat"><div class="k">Throughput</div><div class="v" id="s-tps">&ndash;<small>TPS</small></div><div class="s" id="s-tps-s">last 3 minutes</div><a class="s" href="https://kadena.ws/tps/" style="display:block;margin-top:.2rem">Stress-test peak: 408 TPS →</a></div>
-        <div class="stat"><div class="k">Block time</div><div class="v" id="s-bt">&ndash;</div><div class="s" id="s-bt-s">network average</div></div>
-        <div class="stat"><div class="k">First confirmation (TTFC)</div><div class="v" id="s-ttfc">&ndash;</div><div class="s" id="s-ttfc-s">median</div></div>
-        <div class="stat"><div class="k">Active chains</div><div class="v" id="s-ac">&ndash;</div><div class="pips" id="s-pips" aria-hidden="true"></div></div>
+        <div class="stat"><div class="k">Throughput</div><div class="v" id="s-tps">&ndash;<small>TPS</small></div><div class="s" id="s-tps-s">last 3 minutes</div><a class="s" href="https://kadena.ws/tps/" style="display:block;margin-top:.2rem">Stress-test peak: 408 TPS →</a><div class="spark" id="sp-tps" hidden></div></div>
+        <div class="stat"><div class="k">Block time</div><div class="v" id="s-bt">&ndash;</div><div class="s" id="s-bt-s">network average</div><div class="spark" id="sp-bt" hidden></div></div>
+        <div class="stat"><div class="k">First confirmation (TTFC)</div><div class="v" id="s-ttfc">&ndash;</div><div class="s" id="s-ttfc-s">median</div><div class="spark" id="sp-ttfc" hidden></div></div>
+        <div class="stat"><div class="k">Chain sync</div><div class="v" id="s-ac">&ndash;</div><div class="pips" id="s-pips"></div><div class="s" id="s-ac-s">time since each chain's last block</div></div>
         <div class="stat"><div class="k">Transactions, 24h</div><div class="v" id="s-24">&ndash;</div><div class="s" id="s-24-s">all chains</div></div>
-        <div class="stat"><div class="k">Hashrate</div><div class="v" id="s-hr">&ndash;</div><div class="s" id="s-hr-s">network estimate</div></div>
+        <div class="stat"><div class="k">Hashrate</div><div class="v" id="s-hr">&ndash;</div><div class="s" id="s-hr-s">network estimate</div><div class="spark" id="sp-hr" hidden></div></div>
         <div class="stat"><div class="k">Capacity used</div><div class="v" id="s-cap">&ndash;</div><div class="s" id="s-cap-s">of the 408 TPS reached in our stress test</div></div>
         <div class="stat"><div class="k">Orphan rate, 24h</div><div class="v" id="s-orph">&ndash;</div><div class="s" id="s-orph-s">blocks mined but left off the main chain</div></div>
         <div class="stat"><div class="k">Nodes on the latest version</div><div class="v" id="s-ver">&ndash;</div><div class="s" id="s-ver-s"><a href="#nodes">reachable nodes</a></div></div>
         <div class="stat"><div class="k">Miner rewards, 24h</div><div class="v" id="s-rew">&ndash;</div><div class="s" id="s-rew-s">new KDA paid to miners</div></div>
         <div class="stat"><div class="k">Mining break-even price</div><div class="v" id="s-be">&ndash;</div><div class="s">per KDA for an Antminer KA3 at <select id="s-kwh" aria-label="Electricity price per kWh"><option value="0.03">$0.03</option><option value="0.05" selected>$0.05</option><option value="0.06">$0.06</option><option value="0.08">$0.08</option><option value="0.10">$0.10</option></select> per kWh</div><div class="s" id="s-be-s"></div></div>
       </div>
+      <p class="stall" id="stall" role="alert" hidden></p>
       <div class="strip" id="strip">
         <div class="bar"><span class="hint">Live blocks on all 20 chains. Click a chain to see it and the three chains it's braided to.</span><button class="sbtn" id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Share as image</button></div>
         <canvas id="lanes" aria-label="Live chart of blocks arriving on each of Kadena's 20 chains over the last few minutes" role="img"></canvas>
@@ -405,6 +428,10 @@ footer a:hover{color:var(--sand)}
           <span><i style="background:var(--teal)"></i>Earlier blocks (size = transactions)</span>
           <span><i style="background:var(--grey)"></i>Empty block</span>
           <span class="upd" id="u-blocks"></span>
+        </div>
+        <div class="feed">
+          <div class="tl"><span>Latest blocks, all chains</span><span id="feed-n"></span></div>
+          <table><thead><tr><th>Age</th><th>Chain</th><th class="r">Height</th><th class="r">Transactions</th><th class="miner">Miner</th></tr></thead><tbody id="feed-rows"></tbody></table>
         </div>
         <div class="detail" id="detail" hidden aria-live="polite">
           <div>
@@ -505,7 +532,9 @@ footer a:hover{color:var(--sand)}
         <div><h3>Miner rewards, 24h</h3><p>The block reward, read from the coinbase of the newest blocks, times 57,600 blocks a day (20 chains, one block about every 30 seconds). Transaction fees, a few KDA a day, are left out. The dollar value uses the KDA/USDT price on Gate.io.</p></div>
         <div><h3>Mining break-even price</h3><p>The KDA price at which an Antminer KA3 (about 166 TH/s at about 3,150 W, the most common Kadena miner) earns exactly its electricity cost: its daily electricity cost at the price you choose, divided by the KDA it earns a day (its share of the network hashrate times the daily rewards). It leaves out the cost of the machine, pool fees and cooling, so real break-even is somewhat higher. When the price falls below it, some miners switch off, the hashrate drops and each remaining machine earns more, which pulls the break-even down.</p></div>
         <div><h3>Nodes on the latest version</h3><p>The share of reachable nodes running the newest Chainweb software version reported by any reachable node, from the Kadena Nexus crawler. The full breakdown is under Software version in the Nodes section.</p></div>
-        <div><h3>Active chains</h3><p>A chain is active if it produced at least one block in the last 3 minutes.</p></div>
+        <div><h3>Live blocks</h3><p>New blocks are pushed to this page the moment a Chainweb node receives them (a server-sent event stream), from the Kadena Nexus node in Jeddah when it is reachable and otherwise from a public node. The page also checks the indexer every 10 seconds, which adds the miner and fills any gap. The latest-blocks list says which source it is showing.</p></div>
+        <div><h3>Small charts</h3><p>The lines under throughput, block time, first confirmation and hashrate show their history: one point every 10 minutes, the last 24 hours (7 days for hashrate). Throughput there is the average over 10 minutes and block time the average over the last 20 blocks per chain, so they are steadier than the live figures above them. Recorded by a Kadena Nexus job from the indexer, a public node and the TTFC tracker.</p></div>
+        <div><h3>Chain sync</h3><p>How many of the 20 chains produced a block in the last 3 minutes, how far apart their heights are, and which chain has waited longest for its next block. Each square is one chain: teal under 60 seconds since its last block, orange 60 seconds to 3 minutes, red over 3 minutes. Blocks arrive about every 30 seconds per chain; in 24 hours of mainnet blocks we checked, 1 in 100 gaps was over 84 seconds and none was over 130, so red means something is wrong. Because the chains are braided, their heights can only drift a few blocks apart. A red square also shows a notice at the top of the page.</p></div>
         <div><h3>Transactions, 24h</h3><p>Successful transactions across all 20 chains over a rolling 24-hour window, with the per-chain split shown in the Chains section.</p></div>
         <div><h3>Transaction mix</h3><p>The latest 500 transactions grouped by the first contract function they call. "Throughput without it" scales current TPS by the share of everything except the top function.</p></div>
         <div><h3>Nodes</h3><p>Our crawler, run by Kadena Nexus and started from our Jeddah node, probes known Chainweb peers every 10 minutes. "Behind tip" compares each node's cut height with the highest one seen. Version is the Chainweb software the node reports, peers is how many other nodes it knows about, and response is its average answer time to our crawler, so it also reflects the distance between them. Uptime is the share of our checks it answered since we started tracking it.</p></div>
@@ -553,6 +582,9 @@ footer a:hover{color:var(--sand)}
 const CFG = {
   // chain heights and block times straight from a Chainweb node, so the page stays right when the indexer lags
   node: 'https://api.chainweb-community.org/chainweb/0.0/mainnet01',
+  // live block push (server-sent events). The Kadena Nexus node first, once its nginx passes the stream through
+  // (DEPLOY.md); a public node that already streams with CORS as fallback; the page keeps polling either way.
+  streams: ['https://node.kadena.ws/chainweb/0.0/mainnet01/header/updates', 'https://chainweb.eckowallet.com/chainweb/0.0/mainnet01/header/updates'],
   gql: 'https://graphql.chaddex.com/graphql/v0',
   // our own crawler (escrow-admin repo, lib/nodes.mjs): every 10 minutes, starting from our Jeddah node and its peers
   nodes: 'https://fluffy-hummingbird-d7ff3d.netlify.app/api/nodes',
@@ -636,14 +668,15 @@ setInterval(() => { const m = performance.now() - Date.now(); if (Math.abs(m - m
 
 /* ---------- live blocks ---------- */
 async function pullBlocks(first) {
-  const [d] = await Promise.all([gql(`{ blocksFromDepth(minimumDepth: 0, first: ${first}) { edges { node { chainId height creationTime transactions { totalCount } } } } }`), clockReady]);
+  const [d] = await Promise.all([gql(`{ blocksFromDepth(minimumDepth: 0, first: ${first}) { edges { node { chainId height creationTime transactions { totalCount } minerAccount { accountName } } } } }`), clockReady]);
   const now = nowTrue(); let newest = 0;
   for (const {node: b} of d.blocksFromDepth.edges) {
     const c = +b.chainId, h = +b.height, t = Date.parse(b.creationTime);
     if (!Number.isInteger(c) || c < 0 || c >= N || !isFinite(h) || !isFinite(t)) continue;
     newest = Math.max(newest, t);
     const key = c + ':' + h;
-    if (!blocks.has(key)) blocks.set(key, {c, h, t, tx: +b.transactions.totalCount || 0, seen: now});
+    const m = b.minerAccount && b.minerAccount.accountName || '';
+    if (!blocks.has(key)) blocks.set(key, {c, h, t, tx: +b.transactions.totalCount || 0, seen: now, m}); else if (!blocks.get(key).m) blocks.get(key).m = m;
     if (!lastByChain[c] || lastByChain[c].h < h) lastByChain[c] = {h, t};
     maxHeight = Math.max(maxHeight, h);
   }
@@ -667,6 +700,7 @@ async function pullBlocks(first) {
   tps60 = sum60 / 60;
   $('s-tps').innerHTML = fmt(tps, 2) + '<small>TPS</small>';
   renderHeads();
+  renderFeed();
 }
 // The newest block per chain from whichever source has it: the node when the indexer lags.
 const tipOf = c => { const a = lastByChain[c], b = nodeByChain[c]; return !a ? b : !b ? a : b.h > a.h ? b : a; };
@@ -677,13 +711,8 @@ const indexerLag = () => {
 function renderHeads() {
   const tips = Array.from({length: N}, (_, c) => tipOf(c)), have = tips.filter(Boolean);
   if (!have.length) return;
-  $('h-height').textContent = fmt(Math.max(...have.map(x => x.h)));
-  // active chains: a block in the last 3 minutes. Healthy chains often go more than 60 s between
-  // blocks, so a 60 s window showed 15-19/20 on a healthy network about 40% of the time
-  const ref = Math.max(...have.map(x => x.t));
-  const act = tips.map(x => x && ref - x.t < 180000);
-  $('s-ac').innerHTML = act.filter(Boolean).length + '<small>/ 20</small>';
-  $('s-pips').innerHTML = act.map(a => `<span class="${a ? 'on' : ''}"></span>`).join('');
+  setHeight(Math.max(...have.map(x => x.h)));
+  renderSync();
   const lag = indexerLag();
   $('s-tps-s').innerHTML = lag > LAG_OK ? 'indexer ' + ago(lag) + ' behind' : 'last 3 minutes' + (tps60 == null ? '' : '<br>last 60 s: <b>' + fmt(tps60, 2) + '</b> TPS');
   renderHashrate();
@@ -691,6 +720,99 @@ function renderHeads() {
   renderChainAges();
   setStatus();
 }
+// Block height counts up to the new value instead of jumping
+let shownHeight = 0, heightAnim = 0;
+function setHeight(h) {
+  const el = $('h-height');
+  if (!shownHeight || still || h < shownHeight || h - shownHeight > 50) { shownHeight = h; el.textContent = fmt(h); return; }
+  if (h === shownHeight) return;
+  const from = shownHeight, t0 = performance.now(); shownHeight = h; cancelAnimationFrame(heightAnim);
+  const step = now => { const k = Math.min(1, (now - t0) / 700); el.textContent = fmt(Math.round(from + (h - from) * k)); if (k < 1) heightAnim = requestAnimationFrame(step); };
+  heightAnim = requestAnimationFrame(step); flash(el);
+}
+// Chain sync: age of each chain's newest block (node first, indexer otherwise), the height spread and the slowest chain.
+// In 24 h of mainnet blocks checked on Nov 28, 2026, 1% of gaps were over 84 s and none over 130 s.
+const SYNC_MID = 60000, SYNC_STALL = 180000;
+function renderSync() {
+  const tips = Array.from({length: N}, (_, c) => tipOf(c)), have = tips.filter(Boolean);
+  if (have.length < N) return;
+  const ages = tips.map((x, c) => (nodeByChain[c] === x ? nowTrue() : nowTrue() - clockSkew) - x.t);
+  const ok = ages.filter(a => a < SYNC_STALL).length;
+  const hs = tips.map(x => x.h), spread = Math.max(...hs) - Math.min(...hs);
+  const slow = ages.indexOf(Math.max(...ages));
+  $('s-ac').innerHTML = ok + '<small>/ 20 in step</small>';
+  $('s-pips').innerHTML = ages.map((a, c) => `<span class="${a < SYNC_MID ? 'on' : a < SYNC_STALL ? 'mid' : 'off'}" title="Chain ${c}: last block ${ago(a)} ago"></span>`).join('');
+  $('s-pips').setAttribute('aria-label', `${ok} of 20 chains produced a block in the last 3 minutes`);
+  $('s-pips').setAttribute('role', 'img');
+  $('s-ac-s').textContent = `${spread} block${spread === 1 ? '' : 's'} apart · slowest: chain ${slow}, ${ago(ages[slow])}`;
+  // stall notice, only on fresh node data so a problem on our side is not reported as a network stall
+  const stalled = ages.map((a, c) => [c, a]).filter(([, a]) => a >= SYNC_STALL), b = $('stall');
+  if (stalled.length && nodeOk && Date.now() - nodeOk < 60000) {
+    b.textContent = stalled.length === N ? `No chain has produced a block for ${ago(Math.min(...ages))}.`
+      : stalled.length === 1 ? `Chain ${stalled[0][0]} has not produced a block for ${ago(stalled[0][1])}. The other 19 chains are running normally.`
+      : `${stalled.length} chains have not produced a block for over 3 minutes: ${stalled.map(([c]) => c).join(', ')}. The other ${N - stalled.length} are running normally.`;
+    b.hidden = false;
+  } else b.hidden = true;
+}
+// a short color pulse when a figure changes, so updates are visible
+function flash(el) { if (still) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+new MutationObserver(ms => { for (const m of ms) { const el = m.target.nodeType === 1 ? m.target : m.target.parentElement; const v = el && el.closest('.stat .v'); if (v && v.dataset.last !== v.textContent) { if (v.dataset.last) flash(v); v.dataset.last = v.textContent; } } })
+  .observe(document.querySelector('.stats'), {childList: true, characterData: true, subtree: true});
+// live feed: the newest blocks across all chains
+let feedTop = '';
+const shortAcct = a => !a ? '–' : a.length > 20 ? a.slice(0, 8) + '…' + a.slice(-4) : a;
+function renderFeed() {
+  const list = [...blocks.values()].sort((a, b) => b.t - a.t || b.c - a.c).slice(0, 8);
+  if (!list.length) return;
+  const now = nowTrue() - clockSkew, top = list[0].c + ':' + list[0].h;
+  const fresh = new Set(feedTop ? list.filter(b => b.seen > Date.now() - 12000).map(b => b.c + ':' + b.h) : []);
+  $('feed-rows').innerHTML = list.map(b => `<tr class="${fresh.has(b.c + ':' + b.h) && feedTop !== top ? 'new' : ''}"><td>${ago(now - b.t)} ago</td><td>${b.c}</td><td class="r">${fmt(b.h)}</td><td class="r">${fmt(b.tx)}</td><td class="miner" title="${esc(b.m)}">${esc(shortAcct(b.m))}</td></tr>`).join('');
+  $('feed-n').textContent = streamHost && Date.now() - streamAt < 120000 ? 'live from ' + streamHost : 'from the block indexer';
+  feedTop = top;
+}
+/* ---------- live block push ---------- */
+let streamHost = '', streamAt = 0;
+function startStream(i = 0) {
+  if (!window.EventSource || i >= CFG.streams.length) return;
+  const url = CFG.streams[i]; let got = false, fails = 0;
+  const es = new EventSource(url);
+  es.addEventListener('BlockHeader', ev => {
+    let d; try { d = JSON.parse(ev.data); } catch (_) { return; }
+    const h = d.header || {}, c = +h.chainId, height = +h.height, t = h.creationTime / 1000;
+    if (!Number.isInteger(c) || c < 0 || c >= N || !isFinite(height) || !isFinite(t)) return;
+    got = true; fails = 0; streamAt = Date.now(); streamHost = new URL(url).host;
+    const key = c + ':' + height;
+    if (!blocks.has(key)) blocks.set(key, {c, h: height, t, tx: +d.txCount || 0, seen: Date.now(), m: ''});
+    if (!nodeByChain[c] || nodeByChain[c].h < height) { nodeByChain[c] = {h: height, t, w: workOf(h.target)}; nodeOk = Date.now(); }
+    renderHeads(); renderFeed();
+  });
+  // a stream that never delivered is dropped for the next one; a working one that drops is retried by the browser,
+  // and given up after 5 failures in a row
+  es.onerror = () => { if (!got || ++fails >= 5) { es.close(); streamHost = ''; startStream(got ? i : i + 1); } };
+}
+
+/* ---------- sparklines (history.json, one point every 10 minutes) ---------- */
+function sparkSvg(vals) {
+  const pts = vals.map((v, i) => [i, v]).filter(([, v]) => v != null && isFinite(v));
+  if (pts.length < 6) return '';
+  const xs = vals.length - 1 || 1, lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), span = hi - lo || hi || 1;
+  const d = pts.map(([i, v], k) => (k ? 'L' : 'M') + (i / xs * 100).toFixed(2) + ' ' + (24 - (v - lo) / span * 22).toFixed(2)).join(' ');
+  return `<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+async function pullHistory() {
+  const r = await getData('history.json'), h = JSON.parse(r.t);
+  const old = r.age > 45 * 60 * 1000, n = h.t.length;
+  const show = (k, pts, label, f) => {
+    const el = $('sp-' + k), v = (h[k] || []).slice(-pts), s = old ? '' : sparkSvg(v), nums = v.filter(x => x != null);
+    el.hidden = !s; if (!s) return;
+    el.innerHTML = s + `<div class="cap"><span>${label}</span><span>${f(Math.min(...nums))} – ${f(Math.max(...nums))}</span></div>`;
+  };
+  show('tps', 144, '24h', v => fmt(v, 2));
+  show('bt', 144, '24h', v => fmt(v, 1) + ' s');
+  show('ttfc', 144, '24h', v => fmt(v, 0) + ' s');
+  show('hr', n, n > 200 ? '7 days' : 'since ' + new Date(h.t[0] * 1000).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}), v => fmt(v / 1e15, 1) + ' PH/s');
+}
+
 function renderCapacity(lag) {
   if (tps == null) return;
   const p = tps / CFG.capTps * 100;
@@ -1269,6 +1391,8 @@ every(pullTtfc60, 15000, () => { ttfc60 = null; renderTtfcSub(); });
 every(pullNode, 10000, () => setStatus());
 every(pullNetwork, 120000, () => { hrIndexer = null; renderHashrate(); });
 every(pullReward, 600000);
+every(pullHistory, 600000, () => {});
+startStream();
 every(pullPrice, 300000, () => { price = null; renderMining(); });
 every(pullNodes, 300000, () => {
   // the node crawler did not answer. Say so plainly instead of leaving dashes that look like an outage.
@@ -1280,7 +1404,7 @@ every(pullNodes, 300000, () => {
   if (!updated.nodes) $('n-updated').textContent = 'Node crawl data is unavailable right now.';
   initMap();
 });
-setInterval(() => { setStatus(); renderChainAges(); renderUpdated(); if (sel != null) renderDetail(); }, 5000);
+setInterval(() => { setStatus(); renderChainAges(); renderSync(); renderFeed(); renderUpdated(); if (sel != null) renderDetail(); }, 5000);
 setInterval(renderUpdated, 1000);
 })();
 </script>
