@@ -146,14 +146,17 @@ p{margin:0}
 .stat .v.dim{opacity:.5}
 .stat .v small{font:500 .95rem var(--body);color:var(--mist);margin-left:.2rem}
 .stat .s{font-size:.82rem;margin-top:.15rem}
-.stat:nth-child(n+7){grid-column:span 2;border-top:1px solid var(--line)}
+.stat:nth-child(n+7){border-top:1px solid var(--line)}
 .stat:nth-child(7){border-left:0;padding-left:0}
+.stat:nth-child(11){grid-column:span 2}
+.stat .s.up{color:var(--teal)}
+.stat select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:0 .2rem;margin:0 .15rem}
 .stat .s.paused{color:var(--orange)}
 .pips{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-top:.5rem;max-width:150px}
 .pips span{height:8px;border-radius:1px;background:var(--grey)}
 .pips span.on{background:var(--teal)}
-@media (max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(n+7){grid-column:auto}.stat:nth-child(4){border-left:0;padding-left:0}.stat:nth-child(n+4){border-top:1px solid var(--line)}}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;padding-left:0!important}.stat:nth-child(odd){padding-right:.8rem}.stat:nth-child(even){padding-left:.8rem!important;border-left:1px solid var(--line)!important}.stat:nth-child(n+3){border-top:1px solid var(--line)}.stat:nth-child(9){grid-column:span 2}}
+@media (max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(10){border-left:0;padding-left:0}.stat:nth-child(4){border-left:0;padding-left:0}.stat:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;padding-left:0!important}.stat:nth-child(odd){padding-right:.8rem}.stat:nth-child(even){padding-left:.8rem!important;border-left:1px solid var(--line)!important}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
 
 /* sections */
 section.block{padding-block:clamp(3.5rem,7vw,5.5rem);border-top:1px solid var(--line)}
@@ -390,6 +393,8 @@ footer a:hover{color:var(--sand)}
         <div class="stat"><div class="k">Capacity used</div><div class="v" id="s-cap">&ndash;</div><div class="s" id="s-cap-s">of the 408 TPS reached in our stress test</div></div>
         <div class="stat"><div class="k">Orphan rate, 24h</div><div class="v" id="s-orph">&ndash;</div><div class="s" id="s-orph-s">blocks mined but left off the main chain</div></div>
         <div class="stat"><div class="k">Nodes on the latest version</div><div class="v" id="s-ver">&ndash;</div><div class="s" id="s-ver-s"><a href="#nodes">reachable nodes</a></div></div>
+        <div class="stat"><div class="k">Miner rewards, 24h</div><div class="v" id="s-rew">&ndash;</div><div class="s" id="s-rew-s">new KDA paid to miners</div></div>
+        <div class="stat"><div class="k">Mining break-even price</div><div class="v" id="s-be">&ndash;</div><div class="s">per KDA for an Antminer KA3 at <select id="s-kwh" aria-label="Electricity price per kWh"><option value="0.03">$0.03</option><option value="0.05" selected>$0.05</option><option value="0.06">$0.06</option><option value="0.08">$0.08</option><option value="0.10">$0.10</option></select> per kWh</div><div class="s" id="s-be-s"></div></div>
       </div>
       <div class="strip" id="strip">
         <div class="bar"><span class="hint">Live blocks on all 20 chains. Click a chain to see it and the three chains it's braided to.</span><button class="sbtn" id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Share as image</button></div>
@@ -497,6 +502,8 @@ footer a:hover{color:var(--sand)}
         <div><h3>First confirmation (TTFC)</h3><p>Time from submitting a transaction until it is first included in a block. The median and 90th percentile are computed by the explorer's backend.</p></div>
         <div><h3>Capacity used</h3><p>Throughput over the last 3 minutes divided by 408 TPS, the highest rate Kadena processed in our <a href="https://kadena.ws/tps/">mainnet stress test</a> (all 20 chains with full blocks of simple transfers at the default block gas limit). Larger transactions use more of a block, so this is a guide to how much room is left, not an exact limit.</p></div>
         <div><h3>Orphan rate, 24h</h3><p>Blocks that were mined but lost a race and were left off the main chain, as a share of all blocks over the last 2,880 heights on each chain (about 24 hours). Counted every 10 minutes from the block headers a public Chainweb node has received, so a few orphans the node never saw can be missing. Miners are not paid for orphaned blocks.</p></div>
+        <div><h3>Miner rewards, 24h</h3><p>The block reward, read from the coinbase of the newest blocks, times 57,600 blocks a day (20 chains, one block about every 30 seconds). Transaction fees, a few KDA a day, are left out. The dollar value uses the KDA/USDT price on Gate.io.</p></div>
+        <div><h3>Mining break-even price</h3><p>The KDA price at which an Antminer KA3 (about 166 TH/s at about 3,150 W, the most common Kadena miner) earns exactly its electricity cost: its daily electricity cost at the price you choose, divided by the KDA it earns a day (its share of the network hashrate times the daily rewards). It leaves out the cost of the machine, pool fees and cooling, so real break-even is somewhat higher. When the price falls below it, some miners switch off, the hashrate drops and each remaining machine earns more, which pulls the break-even down.</p></div>
         <div><h3>Nodes on the latest version</h3><p>The share of reachable nodes running the newest Chainweb software version reported by any reachable node, from the Kadena Nexus crawler. The full breakdown is under Software version in the Nodes section.</p></div>
         <div><h3>Active chains</h3><p>A chain is active if it produced at least one block in the last 3 minutes.</p></div>
         <div><h3>Transactions, 24h</h3><p>Successful transactions across all 20 chains over a rolling 24-hour window, with the per-chain split shown in the Chains section.</p></div>
@@ -553,6 +560,9 @@ const CFG = {
   capTps: 408,                // highest rate processed in the Kadena Nexus mainnet stress test (kadena.ws/tps)
   staleMs: 15 * 60 * 1000,    // a data file older than this is shown as paused instead of live
   orphanStaleMs: 45 * 60 * 1000,
+  rig: {name: 'Antminer KA3', hs: 166e12, watts: 3150},   // same machine and figures as kadena.ws/mining
+  blocksPerDay: 20 * 2880,
+  price: 'https://api.gateio.ws/api/v4/spot/tickers?currency_pair=KDA_USDT',
   windowMs: 4 * 60 * 1000,    // visible span of the chain strip
   tpsWindowS: 180,
   mixSample: 500,
@@ -982,6 +992,7 @@ function nodeHashrate() {
 function renderHashrate() {
   const lag = indexerLag(), fromNode = nodeHashrate(), el = $('s-hr'), sub = $('s-hr-s');
   const stale = !hrIndexer || lag > HR_LAG;
+  hrNow = !stale ? hrIndexer.v : fromNode || (hrIndexer ? hrIndexer.v : null); renderMining();
   if (!stale) { el.innerHTML = fmtHr(hrIndexer.v); sub.textContent = 'network estimate'; el.classList.remove('dim'); el.title = ''; return; }
   if (fromNode) {
     el.innerHTML = fmtHr(fromNode); el.classList.remove('dim');
@@ -994,6 +1005,43 @@ function renderHashrate() {
     el.innerHTML = '&ndash;'; sub.textContent = 'unavailable';
   }
 }
+/* ---------- mining rewards and break-even ---------- */
+let hrNow = null, reward = null, price = null, kwh = 0.05;
+try { const k = parseFloat(localStorage.getItem('kwh')); if ([0.03, 0.05, 0.06, 0.08, 0.1].includes(k)) kwh = k; } catch (_) {}
+// the reward paid in a block's coinbase: a coin TRANSFER from "" to the miner
+const coinbaseReward = cb => {
+  try {
+    const e = (JSON.parse(cb).events || []).find(x => x.name === 'TRANSFER' && x.module && x.module.name === 'coin');
+    const v = e && e.params[2]; const n = typeof v === 'object' && v ? Number(v.decimal) : Number(v);
+    return n > 0.01 && n < 10 ? n : null;
+  } catch (_) { return null; }
+};
+async function pullReward() {
+  const d = await gql('{ blocksFromDepth(minimumDepth: 0, first: 20) { edges { node { coinbase } } } }');
+  const r = d.blocksFromDepth.edges.map(e => coinbaseReward(e.node.coinbase)).filter(Boolean).sort((a, b) => a - b);
+  if (r.length) { reward = r[r.length >> 1]; renderMining(); }   // median: every chain pays the same reward at a height
+}
+async function pullPrice() {
+  const d = await getJSON(CFG.price, {}, 10000);
+  const p = parseFloat(d && d[0] && d[0].last);
+  price = p > 0 && p < 100 ? p : null; renderMining();
+}
+const usd = v => '$' + fmt(v, v >= 100 ? 0 : v >= 1 ? 2 : 4);
+function renderMining() {
+  if (reward == null) return;
+  const day = reward * CFG.blocksPerDay;
+  $('s-rew').innerHTML = fmt(day) + '<small>KDA</small>';
+  $('s-rew-s').textContent = (price ? '≈ ' + usd(day * price) + ' a day · ' : '') + fmt(reward, 4) + ' KDA per block';
+  if (!hrNow) return;
+  const rigKda = CFG.rig.hs / hrNow * day, cost = CFG.rig.watts / 1000 * 24 * kwh, be = cost / rigKda;
+  $('s-be').innerHTML = usd(be);
+  const e = $('s-be-s');
+  e.textContent = price ? 'KDA now ' + usd(price) + ': ' + (price >= be ? 'above' : 'below') + ' break-even · ' + fmt(rigKda) + ' KDA a day per machine' : fmt(rigKda) + ' KDA a day per machine';
+  e.classList.toggle('up', !!price && price >= be); e.classList.toggle('paused', !!price && price < be);
+}
+$('s-kwh').value = kwh.toFixed(2);
+$('s-kwh').addEventListener('change', ev => { kwh = parseFloat(ev.target.value); try { localStorage.setItem('kwh', String(kwh)); } catch (_) {} renderMining(); });
+
 async function pullNetwork() {
   const d = await gql('{ networkInfo { networkHashRate } }');
   const hr = Number(d.networkInfo.networkHashRate);
@@ -1220,6 +1268,8 @@ every(pullFiles, 30000);
 every(pullTtfc60, 15000, () => { ttfc60 = null; renderTtfcSub(); });
 every(pullNode, 10000, () => setStatus());
 every(pullNetwork, 120000, () => { hrIndexer = null; renderHashrate(); });
+every(pullReward, 600000);
+every(pullPrice, 300000, () => { price = null; renderMining(); });
 every(pullNodes, 300000, () => {
   // the node crawler did not answer. Say so plainly instead of leaving dashes that look like an outage.
   const b = $('n-srcdown');
