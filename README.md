@@ -18,6 +18,8 @@ The browser fetches everything directly, and polling pauses while the tab is hid
 | Capacity used | Throughput (above) divided by 408 TPS, the peak from the [mainnet stress test](https://kadena.ws/tps/) | 10 s |
 | Orphan rate, 24h | `/data/orphans24h`, written every 10 minutes by `server/orphan-rate.py` from a public node's block headers | 30 s |
 | Nodes on the latest version | Share of reachable nodes on the newest version in the node crawl | 5 min |
+| Miner rewards, 24h | Block reward from the coinbase of the newest 20 blocks (GraphQL indexer) × 57,600 blocks a day; USD from Gate.io KDA/USDT | 10 min (price 5 min) |
+| Mining break-even price | Antminer KA3 (166 TH/s, 3,150 W, same figures as kadena.ws/mining) electricity cost at the chosen price per kWh ÷ the KDA it earns a day at the current hashrate | follows hashrate, reward and price |
 
 Leaflet loads from cdnjs (pinned with Subresource Integrity), fonts from Google Fonts, and map tiles from OpenStreetMap.
 
