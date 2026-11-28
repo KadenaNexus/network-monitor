@@ -1,0 +1,17 @@
+[Unit]
+Description=24h orphan rate for nodes.kadena.ws
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=zero
+Group=zero
+ExecStart=/usr/bin/python3 /usr/local/bin/kadena-orphan-rate
+StateDirectory=kadena-orphans
+Environment=OUT=/home/zero/monitor/dist/data/orphans24h
+TimeoutStartSec=15min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/zero/monitor/dist/data

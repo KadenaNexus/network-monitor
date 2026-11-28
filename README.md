@@ -15,6 +15,9 @@ The browser fetches everything directly, and polling pauses while the tab is hid
 | Hashrate | `networkInfo` on the same endpoint | 2 min |
 | Node map, node counts and the node table | `https://nodes.denascan.com/api/nodes` | 5 min |
 | Block time, first confirmation (TTFC), 24h transactions and the per-chain split | `/data/*` files served by this site | 30 s |
+| Capacity used | Throughput (above) divided by 408 TPS, the peak from the [mainnet stress test](https://kadena.ws/tps/) | 10 s |
+| Orphan rate, 24h | `/data/orphans24h`, written every 10 minutes by `server/orphan-rate.py` from a public node's block headers | 30 s |
+| Nodes on the latest version | Share of reachable nodes on the newest version in the node crawl | 5 min |
 
 Leaflet loads from cdnjs (pinned with Subresource Integrity), fonts from Google Fonts, and map tiles from OpenStreetMap.
 
@@ -30,6 +33,9 @@ The backend writes these files to `/tmp`, and `update-data.sh` copies them into 
 | `activechains` | line 1: percentage of chains active; line 2: space-separated active chain ids. The page now works out active chains from live blocks, so this file is no longer shown. |
 | `tx24h` | line 1: total transactions in the last 24 hours; then one `<chain id> <count>` line per chain |
 | `avgblocktime` | average block time in seconds |
+| `orphans24h` | line 1: orphan rate in percent; line 2: `<orphans> <blocks>` over the last 2,880 heights per chain (about 24 hours); then one `<chain> <orphans> <blocks>` line per chain. Written by `server/orphan-rate.py`, not by kdatracker. |
+
+The page shows a figure from these files as paused, greyed out with the time of the last update, when the file is older than 15 minutes (45 minutes for `orphans24h`), so a stopped backend job cannot pass for live data.
 
 `sync-data-continuously.sh` runs `update-data.sh` once a second.
 
