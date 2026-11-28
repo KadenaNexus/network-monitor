@@ -118,3 +118,29 @@ curl -s -o /dev/null -w '%{http_code}\n' https://nodes.kadena.ws/sitemap.xml
 ```
 
 This only adds two files next to `index.html`; it does not touch `dist/data`.
+
+## Orphan rate job (one-time, server)
+
+The Orphan rate card reads `/data/orphans24h`. `server/orphan-rate.py` writes it every 10 minutes from the block headers of a public Chainweb node (`api.chainweb-community.org` by default; set `NODE=` in the service to use another). Standard library Python only, nothing to install. The first run reads 24 hours of headers (about 200 requests, 2 to 3 minutes); later runs take about 20 seconds. Until the first run finishes, the card says "not available yet".
+
+```bash
+# server, as root: fetch the three files from main, then install them
+R=https://raw.githubusercontent.com/KadenaNexus/network-monitor/main/server
+mkdir -p /root/kadena-orphans && cd /root/kadena-orphans
+curl -fsSLO $R/orphan-rate.py && curl -fsSLO $R/kadena-orphans.service && curl -fsSLO $R/kadena-orphans.timer
+install -o root -g root -m 755 orphan-rate.py /usr/local/bin/kadena-orphan-rate
+install -o root -g root -m 644 kadena-orphans.service kadena-orphans.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now kadena-orphans.timer
+systemctl start kadena-orphans.service          # first run now; takes 2 to 3 minutes
+journalctl -u kadena-orphans --no-pager -n 5    # "orphan rate 0.39% (223 of 57823 blocks)"
+curl -s https://nodes.kadena.ws/data/orphans24h | head -2
+```
+
+It runs as `zero` (owner of the web root) with a read-only system, writes only `dist/data/orphans24h` (replaced in one step) and its state in `/var/lib/kadena-orphans`. It does not touch the other data files.
+
+Undo: `systemctl disable --now kadena-orphans.timer`, then remove the two unit files, `/usr/local/bin/kadena-orphan-rate`, `/var/lib/kadena-orphans` and `dist/data/orphans24h`, and run `systemctl daemon-reload`.
+
+## Data jobs after a reboot (since Nov 28, 2026)
+
+Both jobs behind `/data/*` are systemd services and start on boot: `kdatracker.service` (the collector; `/etc/systemd/system/kdatracker.service.d/override.conf` points it at `/usr/local/bin/kdatracker track`) and `nodes-data-sync.service` (copies `/tmp/{ttfc,activechains,tx24h,avgblocktime}` into `dist/data` every second; replaces `sync-data-continuously.sh`). The `deploy` crontab still runs `kdatracker show` every 3 minutes. After a reboot, check `systemctl is-active kdatracker nodes-data-sync kadena-orphans.timer`.

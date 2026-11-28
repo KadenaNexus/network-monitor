@@ -146,11 +146,14 @@ p{margin:0}
 .stat .v.dim{opacity:.5}
 .stat .v small{font:500 .95rem var(--body);color:var(--mist);margin-left:.2rem}
 .stat .s{font-size:.82rem;margin-top:.15rem}
+.stat:nth-child(n+7){grid-column:span 2;border-top:1px solid var(--line)}
+.stat:nth-child(7){border-left:0;padding-left:0}
+.stat .s.paused{color:var(--orange)}
 .pips{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-top:.5rem;max-width:150px}
 .pips span{height:8px;border-radius:1px;background:var(--grey)}
 .pips span.on{background:var(--teal)}
-@media (max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(4){border-left:0;padding-left:0}.stat:nth-child(n+4){border-top:1px solid var(--line)}}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;padding-left:0!important}.stat:nth-child(odd){padding-right:.8rem}.stat:nth-child(even){padding-left:.8rem!important;border-left:1px solid var(--line)!important}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(n+7){grid-column:auto}.stat:nth-child(4){border-left:0;padding-left:0}.stat:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;padding-left:0!important}.stat:nth-child(odd){padding-right:.8rem}.stat:nth-child(even){padding-left:.8rem!important;border-left:1px solid var(--line)!important}.stat:nth-child(n+3){border-top:1px solid var(--line)}.stat:nth-child(9){grid-column:span 2}}
 
 /* sections */
 section.block{padding-block:clamp(3.5rem,7vw,5.5rem);border-top:1px solid var(--line)}
@@ -379,11 +382,14 @@ footer a:hover{color:var(--sand)}
 
       <div class="stats">
         <div class="stat"><div class="k">Throughput</div><div class="v" id="s-tps">&ndash;<small>TPS</small></div><div class="s" id="s-tps-s">last 3 minutes</div><a class="s" href="https://kadena.ws/tps/" style="display:block;margin-top:.2rem">Stress-test peak: 408 TPS →</a></div>
-        <div class="stat"><div class="k">Block time</div><div class="v" id="s-bt">&ndash;</div><div class="s">network average</div></div>
+        <div class="stat"><div class="k">Block time</div><div class="v" id="s-bt">&ndash;</div><div class="s" id="s-bt-s">network average</div></div>
         <div class="stat"><div class="k">First confirmation (TTFC)</div><div class="v" id="s-ttfc">&ndash;</div><div class="s" id="s-ttfc-s">median</div></div>
         <div class="stat"><div class="k">Active chains</div><div class="v" id="s-ac">&ndash;</div><div class="pips" id="s-pips" aria-hidden="true"></div></div>
-        <div class="stat"><div class="k">Transactions, 24h</div><div class="v" id="s-24">&ndash;</div><div class="s">all chains</div></div>
+        <div class="stat"><div class="k">Transactions, 24h</div><div class="v" id="s-24">&ndash;</div><div class="s" id="s-24-s">all chains</div></div>
         <div class="stat"><div class="k">Hashrate</div><div class="v" id="s-hr">&ndash;</div><div class="s" id="s-hr-s">network estimate</div></div>
+        <div class="stat"><div class="k">Capacity used</div><div class="v" id="s-cap">&ndash;</div><div class="s" id="s-cap-s">of the 408 TPS reached in our stress test</div></div>
+        <div class="stat"><div class="k">Orphan rate, 24h</div><div class="v" id="s-orph">&ndash;</div><div class="s" id="s-orph-s">blocks mined but left off the main chain</div></div>
+        <div class="stat"><div class="k">Nodes on the latest version</div><div class="v" id="s-ver">&ndash;</div><div class="s" id="s-ver-s"><a href="#nodes">reachable nodes</a></div></div>
       </div>
       <div class="strip" id="strip">
         <div class="bar"><span class="hint">Live blocks on all 20 chains. Click a chain to see it and the three chains it's braided to.</span><button class="sbtn" id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Share as image</button></div>
@@ -489,6 +495,9 @@ footer a:hover{color:var(--sand)}
       <div class="method">
         <div><h3>Throughput (TPS)</h3><p>Transactions in all blocks created in the last 180 seconds, divided by 180. Refreshed every 10 seconds from the Chainweb GraphQL indexer.</p></div>
         <div><h3>First confirmation (TTFC)</h3><p>Time from submitting a transaction until it is first included in a block. The median and 90th percentile are computed by the explorer's backend.</p></div>
+        <div><h3>Capacity used</h3><p>Throughput over the last 3 minutes divided by 408 TPS, the highest rate Kadena processed in our <a href="https://kadena.ws/tps/">mainnet stress test</a> (all 20 chains with full blocks of simple transfers at the default block gas limit). Larger transactions use more of a block, so this is a guide to how much room is left, not an exact limit.</p></div>
+        <div><h3>Orphan rate, 24h</h3><p>Blocks that were mined but lost a race and were left off the main chain, as a share of all blocks over the last 2,880 heights on each chain (about 24 hours). Counted every 10 minutes from the block headers a public Chainweb node has received, so a few orphans the node never saw can be missing. Miners are not paid for orphaned blocks.</p></div>
+        <div><h3>Nodes on the latest version</h3><p>The share of reachable nodes running the newest Chainweb software version reported by any reachable node, from the Kadena Nexus crawler. The full breakdown is under Software version in the Nodes section.</p></div>
         <div><h3>Active chains</h3><p>A chain is active if it produced at least one block in the last 3 minutes.</p></div>
         <div><h3>Transactions, 24h</h3><p>Successful transactions across all 20 chains over a rolling 24-hour window, with the per-chain split shown in the Chains section.</p></div>
         <div><h3>Transaction mix</h3><p>The latest 500 transactions grouped by the first contract function they call. "Throughput without it" scales current TPS by the share of everything except the top function.</p></div>
@@ -540,7 +549,10 @@ const CFG = {
   gql: 'https://graphql.chaddex.com/graphql/v0',
   // our own crawler (escrow-admin repo, lib/nodes.mjs): every 10 minutes, starting from our Jeddah node and its peers
   nodes: 'https://fluffy-hummingbird-d7ff3d.netlify.app/api/nodes',
-  data: '/data/',             // served by this site: ttfc, activechains, tx24h, avgblocktime
+  data: '/data/',             // served by this site: ttfc, activechains, tx24h, avgblocktime, orphans24h
+  capTps: 408,                // highest rate processed in the Kadena Nexus mainnet stress test (kadena.ws/tps)
+  staleMs: 15 * 60 * 1000,    // a data file older than this is shown as paused instead of live
+  orphanStaleMs: 45 * 60 * 1000,
   windowMs: 4 * 60 * 1000,    // visible span of the chain strip
   tpsWindowS: 180,
   mixSample: 500,
@@ -571,6 +583,18 @@ async function getText(url, ms = 10000) {
     const t = await r.text(); if (t.trim().startsWith('<')) throw new Error('not data'); return t;
   } finally { clearTimeout(tm); }
 }
+// A data file from this site plus its age (server Date minus Last-Modified), so numbers from a stopped
+// backend job show as paused instead of looking live (what happened from Nov 5 to Nov 28, 2026).
+async function getData(name, ms = 10000) {
+  const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms);
+  try {
+    const t0 = Date.now(), r = await fetch(CFG.data + name, {cache: 'no-store', signal: c.signal}); readClock(r, t0); if (!r.ok) throw new Error(r.status);
+    const t = await r.text(); if (t.trim().startsWith('<')) throw new Error('not data');
+    const lm = Date.parse(r.headers.get('last-modified') || ''), sd = Date.parse(r.headers.get('date') || '');
+    return {t, age: isFinite(lm) && isFinite(sd) ? Math.max(0, sd - lm) : 0};
+  } finally { clearTimeout(tm); }
+}
+const paused = age => 'paused · last update ' + (age >= 2 * 86400000 ? Math.round(age / 86400000) + ' days' : ago(age)) + ' ago';
 const gql = q => getJSON(CFG.gql, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: q})})
   .then(d => { if (d.errors) throw new Error(d.errors[0].message); return d.data; });
 
@@ -653,8 +677,16 @@ function renderHeads() {
   const lag = indexerLag();
   $('s-tps-s').innerHTML = lag > LAG_OK ? 'indexer ' + ago(lag) + ' behind' : 'last 3 minutes' + (tps60 == null ? '' : '<br>last 60 s: <b>' + fmt(tps60, 2) + '</b> TPS');
   renderHashrate();
+  renderCapacity(lag);
   renderChainAges();
   setStatus();
+}
+function renderCapacity(lag) {
+  if (tps == null) return;
+  const p = tps / CFG.capTps * 100;
+  $('s-cap').innerHTML = (p > 0 && p < 0.001 ? '&lt;0.001' : fmt(p, p >= 1 ? 1 : p >= 0.1 ? 2 : 3)) + '<small>%</small>';
+  $('s-cap').classList.toggle('dim', lag > LAG_OK);
+  setSub('s-cap-s', lag > LAG_OK ? 'indexer ' + ago(lag) + ' behind' : 'of the 408 TPS reached in our stress test', false);
 }
 
 /* ---------- chain heads from the node ---------- */
@@ -871,24 +903,36 @@ async function pullTtfc60() {
 
 /* ---------- data files from this site ---------- */
 async function pullFiles() {
-  const base = CFG.data;
-  const [ttfc, active, tx24, bt] = await Promise.allSettled(['ttfc', 'activechains', 'tx24h', 'avgblocktime'].map(f => getText(base + f)));
+  const [ttfc, tx24, bt, orph] = await Promise.allSettled(['ttfc', 'tx24h', 'avgblocktime', 'orphans24h'].map(f => getData(f)));
   if (ttfc.status === 'fulfilled') {
-    const [m, p] = ttfc.value.trim().split(/\r?\n/).map(parseFloat);
-    if (!isNaN(m)) { $('s-ttfc').innerHTML = fmt(m / 1000, 1) + '<small>s</small>'; ttfcSub = isNaN(p) ? 'median' : 'median · p90 ' + fmt(p / 1000, 1) + ' s'; renderTtfcSub(); }
+    const [m, p] = ttfc.value.t.trim().split(/\r?\n/).map(parseFloat), old = ttfc.value.age > CFG.staleMs;
+    if (!isNaN(m)) {
+      $('s-ttfc').innerHTML = fmt(m / 1000, 1) + '<small>s</small>'; $('s-ttfc').classList.toggle('dim', old);
+      ttfcSub = old ? '<span class="paused">' + paused(ttfc.value.age) + '</span>' : isNaN(p) ? 'median' : 'median · p90 ' + fmt(p / 1000, 1) + ' s'; renderTtfcSub();
+    }
   }
-  if (bt.status === 'fulfilled') { const v = parseFloat(bt.value); if (!isNaN(v)) $('s-bt').innerHTML = fmt(v, 1) + '<small>s</small>'; }
+  if (bt.status === 'fulfilled') {
+    const v = parseFloat(bt.value.t), old = bt.value.age > CFG.staleMs;
+    if (!isNaN(v)) { $('s-bt').innerHTML = fmt(v, 1) + '<small>s</small>'; $('s-bt').classList.toggle('dim', old); setSub('s-bt-s', old ? paused(bt.value.age) : 'network average', old); }
+  }
   if (tx24.status === 'fulfilled') {
-    const lines = tx24.value.trim().split(/\r?\n/), total = parseFloat(lines[0]), next = Array(N).fill(null);
+    const lines = tx24.value.t.trim().split(/\r?\n/), total = parseFloat(lines[0]), next = Array(N).fill(null), old = tx24.value.age > CFG.staleMs;
     for (const l of lines.slice(1)) { const [c, v] = l.trim().split(/\s+/).map(Number); if (Number.isInteger(c) && c >= 0 && c < N && isFinite(v)) next[c] = v; }
     if (isFinite(total) && next.every(v => v != null)) {   // otherwise keep the last good values
       chainTx = next; avgTx = chainTx.reduce((a, b) => a + b, 0) / N;
-      $('s-24').textContent = fmt(total);
+      $('s-24').textContent = fmt(total); $('s-24').classList.toggle('dim', old); setSub('s-24-s', old ? paused(tx24.value.age) : 'all chains', old);
       renderChains();
     }
   }
-  void active; // active chains are computed live from blocks; the file is kept for compatibility
+  if (orph.status === 'fulfilled') {
+    const lines = orph.value.t.trim().split(/\r?\n/), rate = parseFloat(lines[0]), [o, b] = (lines[1] || '').split(/\s+/).map(Number), old = orph.value.age > CFG.orphanStaleMs;
+    if (isFinite(rate) && isFinite(o) && b > 0) {
+      $('s-orph').innerHTML = fmt(rate, 2) + '<small>%</small>'; $('s-orph').classList.toggle('dim', old);
+      setSub('s-orph-s', old ? paused(orph.value.age) : fmt(o) + ' of ' + fmt(b) + ' blocks', old);
+    }
+  } else if ($('s-orph').textContent.trim() === '–') setSub('s-orph-s', 'not available yet', false);
 }
+function setSub(id, text, old) { const e = $(id); e.textContent = text; e.classList.toggle('paused', !!old); }
 function renderChains() {
   const rows = $('chain-rows');
   if (!rows.dataset.built) {
@@ -1078,6 +1122,11 @@ async function pullNodes() {
   const vers = group('ver').filter(([v]) => v && v !== 'null').sort((a, b) => vnum(b[0]).localeCompare(vnum(a[0])));
   $('n-vers-wrap').hidden = !vers.length;
   if (vers.length) barList('n-versions', vers.map(([v, k]) => ['v' + v, k]));
+  if (vers.length) {
+    const withVer = vers.reduce((a, [, k]) => a + k, 0), [latest, k] = vers[0];
+    $('s-ver').innerHTML = Math.round(k / withVer * 100) + '<small>%</small>';
+    $('s-ver-s').innerHTML = `on v${esc(latest)} · <a href="#nodes">${k} of ${withVer} nodes</a>`;
+  }
 
   updated.nodes = Date.now();
   const latest = Math.max(0, ...all.map(n => n.probe));
