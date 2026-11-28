@@ -1,0 +1,10 @@
+[Unit]
+Description=Add a point to the nodes.kadena.ws history every 10 minutes
+
+[Timer]
+OnCalendar=*:5/10
+RandomizedDelaySec=60
+Persistent=true
+
+[Install]
+WantedBy=timers.target

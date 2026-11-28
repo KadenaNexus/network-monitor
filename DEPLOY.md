@@ -143,4 +143,44 @@ Undo: `systemctl disable --now kadena-orphans.timer`, then remove the two unit f
 
 ## Data jobs after a reboot (since Nov 28, 2026)
 
-Both jobs behind `/data/*` are systemd services and start on boot: `kdatracker.service` (the collector; `/etc/systemd/system/kdatracker.service.d/override.conf` points it at `/usr/local/bin/kdatracker track`) and `nodes-data-sync.service` (copies `/tmp/{ttfc,activechains,tx24h,avgblocktime}` into `dist/data` every second; replaces `sync-data-continuously.sh`). The `deploy` crontab still runs `kdatracker show` every 3 minutes. After a reboot, check `systemctl is-active kdatracker nodes-data-sync kadena-orphans.timer`.
+Both jobs behind `/data/*` are systemd services and start on boot: `kdatracker.service` (the collector; `/etc/systemd/system/kdatracker.service.d/override.conf` points it at `/usr/local/bin/kdatracker track`) and `nodes-data-sync.service` (copies `/tmp/{ttfc,activechains,tx24h,avgblocktime}` into `dist/data` every second; replaces `sync-data-continuously.sh`). The `deploy` crontab still runs `kdatracker show` every 3 minutes. After a reboot, check `systemctl is-active kdatracker nodes-data-sync kadena-orphans.timer kadena-history.timer`.
+
+## History job for the small charts (one-time, server)
+
+The small charts under throughput, block time, first confirmation and hashrate read `/data/history.json`. `server/history.py` adds one point every 10 minutes (at :05, :15, ..., between orphan-rate runs) and keeps 7 days. Standard library Python only. The charts appear once there are 6 points (an hour) and fill over 24 hours (7 days for hashrate).
+
+```bash
+# server, as root
+R=https://raw.githubusercontent.com/KadenaNexus/network-monitor/main/server
+mkdir -p /root/kadena-history && cd /root/kadena-history
+curl -fsSLO $R/history.py && curl -fsSLO $R/kadena-history.service && curl -fsSLO $R/kadena-history.timer
+install -o root -g root -m 755 history.py /usr/local/bin/kadena-history
+install -o root -g root -m 644 kadena-history.service kadena-history.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now kadena-history.timer
+systemctl start kadena-history.service          # first point now, about 10 seconds
+journalctl -u kadena-history --no-pager -n 3    # point {"t": ..., "tps": ..., "bt": ..., "hr": ..., "ttfc": ...}
+curl -s https://nodes.kadena.ws/data/history.json | head -c 200; echo
+cd ~
+```
+
+It runs as `zero` with a read-only system and writes only `dist/data/history.json` (replaced in one step). Undo: `systemctl disable --now kadena-history.timer`, remove the two unit files, `/usr/local/bin/kadena-history` and `dist/data/history.json`, then `systemctl daemon-reload`.
+
+## Live block stream on node.kadena.ws (one-time, Mustafa, Oracle VM)
+
+The page listens for new blocks on `https://node.kadena.ws/chainweb/0.0/mainnet01/header/updates` (server-sent events) and falls back to a public node while that path returns 404. To serve it from our node, add this to the node.kadena.ws server block in nginx, using the same upstream as the existing `/chainweb/` location:
+
+```nginx
+location = /chainweb/0.0/mainnet01/header/updates {
+    proxy_pass http://NODE_UPSTREAM;          # same as the existing /chainweb/ location
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_buffering off;                      # events must reach the browser at once
+    proxy_cache off;
+    gzip off;
+    proxy_read_timeout 1h;
+    # chainweb-node already sends Access-Control-Allow-Origin; do not add a second one here
+}
+```
+
+Then `nginx -t && systemctl reload nginx`, and check from anywhere: `curl -sN -m 40 https://node.kadena.ws/chainweb/0.0/mainnet01/header/updates | head -2` prints `event:BlockHeader` and a `data:` line within about 30 seconds. The page's latest-blocks list then says "live from node.kadena.ws". Each open page keeps one connection; nginx's default worker_connections (768 or more) is plenty for now.

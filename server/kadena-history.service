@@ -1,0 +1,16 @@
+[Unit]
+Description=7-day history for the nodes.kadena.ws small charts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=zero
+Group=zero
+ExecStart=/usr/bin/python3 /usr/local/bin/kadena-history
+Environment=DATA=/home/zero/monitor/dist/data
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/zero/monitor/dist/data
