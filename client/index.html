@@ -558,7 +558,7 @@ footer a:hover{color:var(--sand)}
 
 <footer>
   <div class="wrap">
-    <span>Data: Chainweb node and GraphQL indexer (chaddex.com), node crawl (Kadena Nexus crawler, seeded from our Jeddah node), map &copy; OpenStreetMap contributors.</span>
+    <span>Data: Chainweb node and GraphQL indexer (KadenaScan, with chaddex.com as backup), node crawl (Kadena Nexus crawler, seeded from our Jeddah node), map &copy; OpenStreetMap contributors.</span>
     <nav aria-label="Footer">
       <a href="https://kadena.ws/">Kadena Nexus</a>
       <a href="https://adoption.kadena.ws/">Adoption Index</a>
@@ -585,7 +585,9 @@ const CFG = {
   // live block push (server-sent events). The Kadena Nexus node first, once its nginx passes the stream through
   // (DEPLOY.md); a public node that already streams with CORS as fallback; the page keeps polling either way.
   streams: ['https://node.kadena.ws/chainweb/0.0/mainnet01/header/updates', 'https://chainweb.eckowallet.com/chainweb/0.0/mainnet01/header/updates'],
-  gql: 'https://graphql.chaddex.com/graphql/v0',
+  // GraphQL indexers, tried in order: Kadena Nexus's own (KadenaScan) first, the chaddex one as backup.
+  // Both run the same indexer, so the queries below work on either.
+  gql: ['https://kadenascan.com/api/public/graphql', 'https://graphql.chaddex.com/graphql/v0'],
   // our own crawler (escrow-admin repo, lib/nodes.mjs): every 10 minutes, starting from our Jeddah node and its peers
   nodes: 'https://fluffy-hummingbird-d7ff3d.netlify.app/api/nodes',
   data: '/data/',             // served by this site: ttfc, activechains, tx24h, avgblocktime, orphans24h
@@ -637,8 +639,22 @@ async function getData(name, ms = 10000) {
   } finally { clearTimeout(tm); }
 }
 const paused = age => 'paused · last update ' + (age >= 2 * 86400000 ? Math.round(age / 86400000) + ' days' : ago(age)) + ' ago';
-const gql = q => getJSON(CFG.gql, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: q})})
-  .then(d => { if (d.errors) throw new Error(d.errors[0].message); return d.data; });
+// Ask the first indexer; if it fails or answers with an error, ask the next. An indexer that just
+// failed is skipped for a minute, so one outage does not slow every refresh down.
+const gqlDown = {};
+async function gql(q) {
+  let last;
+  const order = CFG.gql.filter(u => !(gqlDown[u] > Date.now())).concat(CFG.gql.filter(u => gqlDown[u] > Date.now()));
+  for (const url of order) {
+    try {
+      const d = await getJSON(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: q})});
+      if (d.errors || !d.data) throw new Error(d.errors ? d.errors[0].message : 'no data');
+      delete gqlDown[url];
+      return d.data;
+    } catch (e) { last = e; gqlDown[url] = Date.now() + 60000; }
+  }
+  throw last;
+}
 
 /* ---------- state ---------- */
 const blocks = new Map();          // "chain:height" -> {c,h,t,tx}

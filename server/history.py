@@ -21,7 +21,8 @@ import time
 import urllib.request
 
 NODE = os.environ.get("NODE", "https://api.chainweb-community.org/chainweb/0.0/mainnet01").rstrip("/")
-GQL = os.environ.get("GQL", "https://graphql.chaddex.com/graphql/v0")
+# Indexers tried in order (comma-separated): Kadena Nexus's own first, chaddex as backup.
+GQLS = [u.strip() for u in os.environ.get("GQL", "https://kadenascan.com/api/public/graphql,https://graphql.chaddex.com/graphql/v0").split(",") if u.strip()]
 DATA = os.environ.get("DATA", "/home/zero/monitor/dist/data")
 OUT = os.environ.get("OUT", os.path.join(DATA, "history.json"))
 KEEP = int(os.environ.get("KEEP", str(7 * 24 * 6)))   # points kept: 7 days at one point every 10 minutes
@@ -46,6 +47,20 @@ def get(url, data=None, accept="application/json"):
             time.sleep(3 * (i + 1))
 
 
+def gql(q):
+    """Ask each indexer in turn; the first one that answers with data wins."""
+    last = None
+    for url in GQLS:
+        try:
+            d = get(url, {"query": q})
+            if d.get("errors") or not d.get("data"):
+                raise RuntimeError(str(d.get("errors") or "no data")[:200])
+            return d["data"]
+        except Exception as e:
+            last = e
+    raise last
+
+
 def iso(s):
     return calendar.timegm(time.strptime(s[:19], "%Y-%m-%dT%H:%M:%S"))
 
@@ -56,7 +71,7 @@ def tps():
     for _ in range(40):
         a = f', after: "{after}"' if after else ""
         q = "{ blocksFromDepth(minimumDepth: 0, first: 50%s) { pageInfo { endCursor hasNextPage } edges { node { creationTime transactions { totalCount } } } } }" % a
-        d = get(GQL, {"query": q})["data"]["blocksFromDepth"]
+        d = gql(q)["blocksFromDepth"]
         rows += [(iso(e["node"]["creationTime"]), int(e["node"]["transactions"]["totalCount"])) for e in d["edges"]]
         newest = max(t for t, _ in rows)
         if min(t for t, _ in rows) < newest - WINDOW or not d["pageInfo"]["hasNextPage"]:
