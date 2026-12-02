@@ -10,7 +10,7 @@ The browser fetches everything directly, and polling pauses while the tab is hid
 
 | On the page | Source | Refresh |
 |---|---|---|
-| Live chain strip, throughput (TPS), block height | `blocksFromDepth` on `https://graphql.chaddex.com/graphql/v0` | 10 s |
+| Live chain strip, throughput (TPS), block height | `blocksFromDepth` on `https://kadenascan.com/api/public/graphql` (backup: `https://graphql.chaddex.com/graphql/v0`) | 10 s |
 | What's in the latest transactions | `transactions` (latest 500) on the same endpoint | 60 s |
 | Hashrate | `networkInfo` on the same endpoint | 2 min |
 | Node map, node counts and the node table | `https://nodes.denascan.com/api/nodes` | 5 min |
