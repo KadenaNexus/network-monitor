@@ -13,7 +13,7 @@ The browser fetches everything directly, and polling pauses while the tab is hid
 | Live chain strip, throughput (TPS), block height | `blocksFromDepth` on `https://kadenascan.com/api/public/graphql` (backup: `https://graphql.chaddex.com/graphql/v0`) | 10 s |
 | What's in the latest transactions | `transactions` (latest 500) on the same endpoint | 60 s |
 | Hashrate | `networkInfo` on the same endpoint | 2 min |
-| Node map, node counts and the node table | `https://nodes.denascan.com/api/nodes` | 5 min |
+| Node map, node counts and the node table | the Kadena Nexus node crawler (`https://fluffy-hummingbird-d7ff3d.netlify.app/api/nodes`) | 5 min |
 | Block time, first confirmation (TTFC), 24h transactions and the per-chain split | `/data/*` files served by this site | 30 s |
 | Capacity used | Throughput (above) divided by 408 TPS, the peak from the [mainnet stress test](https://kadena.ws/tps/) | 10 s |
 | Orphan rate, 24h | `/data/orphans24h`, written every 10 minutes by `server/orphan-rate.py` from a public node's block headers | 30 s |
