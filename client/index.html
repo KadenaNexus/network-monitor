@@ -148,7 +148,7 @@ p{margin:0}
 .stat .s{font-size:.82rem;margin-top:.15rem}
 .stat:nth-child(n+7){border-top:1px solid var(--line)}
 .stat:nth-child(7){border-left:0;padding-left:0}
-.stat:nth-child(11){grid-column:span 2}
+.stat:nth-child(10){grid-column:span 3}
 .stat .s.up{color:var(--teal)}
 .spark{margin-top:.45rem;color:var(--teal);max-width:180px}
 .spark[hidden]{display:none}
@@ -178,7 +178,7 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){.feed tr.new td{animation:none}}
 @media (max-width:560px){.feed .miner{display:none}}
 @media (max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(10){border-left:0;padding-left:0}.stat:nth-child(4){border-left:0;padding-left:0}.stat:nth-child(n+4){border-top:1px solid var(--line)}}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;padding-left:0!important}.stat:nth-child(odd){padding-right:.8rem}.stat:nth-child(even){padding-left:.8rem!important;border-left:1px solid var(--line)!important}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;padding-left:0!important}.stat:nth-child(odd){padding-right:.8rem}.stat:nth-child(even){padding-left:.8rem!important;border-left:1px solid var(--line)!important}.stat:nth-child(n+3){border-top:1px solid var(--line)}.stat:nth-child(10){grid-column:auto}}
 
 /* sections */
 section.block{padding-block:clamp(3.5rem,7vw,5.5rem);border-top:1px solid var(--line)}
@@ -340,7 +340,7 @@ footer a:hover{color:var(--sand)}
      "name": "How fast is a Kadena transaction confirmed?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The First confirmation (TTFC) figure at the top shows the live median time from submitting a transaction until it is first included in a block. How many further blocks you wait for after that is up to the app or exchange."
+      "text": "Each chain adds a block about every 30 seconds, so a transaction is usually included within the next block or two; the Block time figure at the top shows the live average. How many further blocks you wait for after that is up to the app or exchange."
      }
     },
     {
@@ -408,7 +408,6 @@ footer a:hover{color:var(--sand)}
       <div class="stats">
         <div class="stat"><div class="k">Throughput</div><div class="v" id="s-tps">&ndash;<small>TPS</small></div><div class="s" id="s-tps-s">last 3 minutes</div><a class="s" href="https://kadena.ws/tps/" style="display:block;margin-top:.2rem">Stress-test peak: 408 TPS →</a><div class="spark" id="sp-tps" hidden></div></div>
         <div class="stat"><div class="k">Block time</div><div class="v" id="s-bt">&ndash;</div><div class="s" id="s-bt-s">network average</div><div class="spark" id="sp-bt" hidden></div></div>
-        <div class="stat"><div class="k">First confirmation (TTFC)</div><div class="v" id="s-ttfc">&ndash;</div><div class="s" id="s-ttfc-s">median</div><div class="spark" id="sp-ttfc" hidden></div></div>
         <div class="stat"><div class="k">Chain sync</div><div class="v" id="s-ac">&ndash;</div><div class="pips" id="s-pips"></div><div class="s" id="s-ac-s">time since each chain's last block</div></div>
         <div class="stat"><div class="k">Transactions, 24h</div><div class="v" id="s-24">&ndash;</div><div class="s" id="s-24-s">all chains</div></div>
         <div class="stat"><div class="k">Hashrate</div><div class="v" id="s-hr">&ndash;</div><div class="s" id="s-hr-s">network estimate</div><div class="spark" id="sp-hr" hidden></div></div>
@@ -526,16 +525,15 @@ footer a:hover{color:var(--sand)}
       <div class="intro"><h2 id="method-title">How these are measured</h2><p>Every number on this page comes from public sources and refreshes on its own. Nothing here is a forecast.</p></div>
       <div class="method">
         <div><h3>Throughput (TPS)</h3><p>Transactions in all blocks created in the last 180 seconds, divided by 180. Refreshed every 10 seconds from the Chainweb GraphQL indexer.</p></div>
-        <div><h3>First confirmation (TTFC)</h3><p>Time from submitting a transaction until it is first included in a block. The median and 90th percentile are computed by the explorer's backend.</p></div>
         <div><h3>Capacity used</h3><p>Throughput over the last 3 minutes divided by 408 TPS, the highest rate Kadena processed in our <a href="https://kadena.ws/tps/">mainnet stress test</a> (all 20 chains with full blocks of simple transfers at the default block gas limit). Larger transactions use more of a block, so this is a guide to how much room is left, not an exact limit.</p></div>
         <div><h3>Orphan rate, 24h</h3><p>Blocks that were mined but lost a race and were left off the main chain, as a share of all blocks over the last 2,880 heights on each chain (about 24 hours). Counted every 10 minutes from the block headers a public Chainweb node has received, so a few orphans the node never saw can be missing. Miners are not paid for orphaned blocks.</p></div>
         <div><h3>Miner rewards, 24h</h3><p>The block reward, read from the coinbase of the newest blocks, times 57,600 blocks a day (20 chains, one block about every 30 seconds). Transaction fees, a few KDA a day, are left out. The dollar value uses the KDA/USDT price on Gate.io.</p></div>
         <div><h3>Mining break-even price</h3><p>The KDA price at which an Antminer KA3 (about 166 TH/s at about 3,150 W, the most common Kadena miner) earns exactly its electricity cost: its daily electricity cost at the price you choose, divided by the KDA it earns a day (its share of the network hashrate times the daily rewards). It leaves out the cost of the machine, pool fees and cooling, so real break-even is somewhat higher. When the price falls below it, some miners switch off, the hashrate drops and each remaining machine earns more, which pulls the break-even down.</p></div>
         <div><h3>Nodes on the latest version</h3><p>The share of reachable nodes running the newest Chainweb software version reported by any reachable node, from the Kadena Nexus crawler. The full breakdown is under Software version in the Nodes section.</p></div>
         <div><h3>Live blocks</h3><p>New blocks are pushed to this page the moment a Chainweb node receives them (a server-sent event stream), from the Kadena Nexus node in Jeddah when it is reachable and otherwise from a public node. The page also checks the indexer every 10 seconds, which adds the miner and fills any gap. The latest-blocks list says which source it is showing.</p></div>
-        <div><h3>Small charts</h3><p>The lines under throughput, block time, first confirmation and hashrate show their history: one point every 10 minutes, the last 24 hours (7 days for hashrate). Throughput there is the average over 10 minutes and block time the average over the last 20 blocks per chain, so they are steadier than the live figures above them. Recorded by a Kadena Nexus job from the indexer, a public node and the TTFC tracker.</p></div>
+        <div><h3>Small charts</h3><p>The lines under throughput, block time and hashrate show their history: one point every 10 minutes, the last 24 hours (7 days for hashrate). Throughput there is the average over 10 minutes and block time the average over the last 20 blocks per chain, so they are steadier than the live figures above them. Recorded by a Kadena Nexus job from the indexer and a public node.</p></div>
         <div><h3>Chain sync</h3><p>How many of the 20 chains produced a block in the last 3 minutes, how far apart their heights are, and which chain has waited longest for its next block. Each square is one chain: teal under 60 seconds since its last block, orange 60 seconds to 3 minutes, red over 3 minutes. Blocks arrive about every 30 seconds per chain; in 24 hours of mainnet blocks we checked, 1 in 100 gaps was over 84 seconds and none was over 130, so red means something is wrong. Because the chains are braided, their heights can only drift a few blocks apart. A red square also shows a notice at the top of the page.</p></div>
-        <div><h3>Transactions, 24h</h3><p>Successful transactions across all 20 chains over a rolling 24-hour window, with the per-chain split shown in the Chains section.</p></div>
+        <div><h3>Transactions, 24h</h3><p>Transactions in all blocks across the 20 chains over a rolling 24-hour window (miner reward payouts not counted), with the per-chain split shown in the Chains section. Counted every 3 minutes by a Kadena Nexus job from a public Chainweb node.</p></div>
         <div><h3>Transaction mix</h3><p>The latest 500 transactions grouped by the first contract function they call. "Throughput without it" scales current TPS by the share of everything except the top function.</p></div>
         <div><h3>Nodes</h3><p>Our crawler, run by Kadena Nexus and started from our Jeddah node, probes known Chainweb peers every 10 minutes. "Behind tip" compares each node's cut height with the highest one seen. Version is the Chainweb software the node reports, peers is how many other nodes it knows about, and response is its average answer time to our crawler, so it also reflects the distance between them. Uptime is the share of our checks it answered since we started tracking it.</p></div>
       </div>
@@ -547,7 +545,7 @@ footer a:hover{color:var(--sand)}
       <div class="method">
         <div><h3>How many chains does Kadena have?</h3><p>Kadena mainnet runs 20 chains in parallel. Each chain is braided to three others, so every block also references the latest blocks on its neighbors. The Chains section above shows all 20 live.</p></div>
         <div><h3>What is Kadena's block time?</h3><p>Each chain targets one block every 30 seconds. With 20 chains, the network as a whole produces around 40 blocks a minute. The Block time figure at the top shows the live network average.</p></div>
-        <div><h3>How fast is a Kadena transaction confirmed?</h3><p>The First confirmation (TTFC) figure at the top shows the live median time from submitting a transaction until it is first included in a block. How many further blocks you wait for after that is up to the app or exchange.</p></div>
+        <div><h3>How fast is a Kadena transaction confirmed?</h3><p>Each chain adds a block about every 30 seconds, so a transaction is usually included within the next block or two; the Block time figure at the top shows the live average. How many further blocks you wait for after that is up to the app or exchange.</p></div>
         <div><h3>How many transactions per second does Kadena handle?</h3><p>The Throughput figure shows the live rate, counted over the last 3 minutes. The transaction mix section shows which contract functions those transactions call and how many distinct senders are behind them. For capacity: in our <a href="https://kadena.ws/tps/">mainnet stress test</a> Kadena took 1,000 transactions per second for three minutes and processed 408 TPS at its busiest height, with all 20 chains full at once.</p></div>
         <div><h3>Where are Kadena nodes located?</h3><p>The node map shows public Chainweb nodes found by a network crawler, placed by IP location, with whether each is in sync. Kadena Nexus runs one of them in Jeddah, Saudi Arabia.</p></div>
         <div><h3>Is this a Kadena block explorer?</h3><p>No. It is a live view of how the Kadena network is doing as a whole. To look up a specific account or transaction, use a Kadena block explorer such as the <a href="https://explorer.chainweb-community.org/">community Chainweb explorer</a> or <a href="https://kadenascan.com/">KadenaScan</a>. The former explorer at explorer.kadena.io is no longer online. The monitor is free and needs no account or wallet.</p></div>
@@ -558,7 +556,7 @@ footer a:hover{color:var(--sand)}
 
 <footer>
   <div class="wrap">
-    <span>Data: Chainweb node and GraphQL indexer (KadenaScan, with chaddex.com as backup), node crawl (Kadena Nexus crawler, seeded from our Jeddah node), map &copy; OpenStreetMap contributors.</span>
+    <span>Data: Chainweb node and GraphQL indexer (KadenaScan, run by Kadena Nexus), node crawl (Kadena Nexus crawler, seeded from our Jeddah node), map &copy; OpenStreetMap contributors.</span>
     <nav aria-label="Footer">
       <a href="https://kadena.ws/">Kadena Nexus</a>
       <a href="https://adoption.kadena.ws/">Adoption Index</a>
@@ -585,12 +583,11 @@ const CFG = {
   // live block push (server-sent events). The Kadena Nexus node first, once its nginx passes the stream through
   // (DEPLOY.md); a public node that already streams with CORS as fallback; the page keeps polling either way.
   streams: ['https://node.kadena.ws/chainweb/0.0/mainnet01/header/updates', 'https://chainweb.eckowallet.com/chainweb/0.0/mainnet01/header/updates'],
-  // GraphQL indexers, tried in order: Kadena Nexus's own (KadenaScan) first, the chaddex one as backup.
-  // Both run the same indexer, so the queries below work on either.
-  gql: ['https://kadenascan.com/api/public/graphql', 'https://graphql.chaddex.com/graphql/v0'],
+  // GraphQL indexer: Kadena Nexus's own (KadenaScan). chaddex was shut down by its developer (Dec 2026).
+  gql: ['https://kadenascan.com/api/public/graphql'],
   // our own crawler (escrow-admin repo, lib/nodes.mjs): every 10 minutes, starting from our Jeddah node and its peers
   nodes: 'https://fluffy-hummingbird-d7ff3d.netlify.app/api/nodes',
-  data: '/data/',             // served by this site: ttfc, activechains, tx24h, avgblocktime, orphans24h
+  data: '/data/',             // served by this site: activechains, tx24h, avgblocktime, orphans24h
   capTps: 408,                // highest rate processed in the Kadena Nexus mainnet stress test (kadena.ws/tps)
   staleMs: 15 * 60 * 1000,    // a data file older than this is shown as paused instead of live
   orphanStaleMs: 45 * 60 * 1000,
@@ -825,7 +822,6 @@ async function pullHistory() {
   };
   show('tps', 144, '24h', v => fmt(v, 2));
   show('bt', 144, '24h', v => fmt(v, 1) + ' s');
-  show('ttfc', 144, '24h', v => fmt(v, 0) + ' s');
   show('hr', n, n > 200 ? '7 days' : 'since ' + new Date(h.t[0] * 1000).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}), v => fmt(v / 1e15, 1) + ' PH/s');
 }
 
@@ -1031,34 +1027,9 @@ async function shareImage() {
 }
 $('share').addEventListener('click', () => shareImage().catch(() => alert('Could not create the image.')));
 
-/* ---------- first confirmation over the last 60 s ---------- */
-// The headline TTFC comes from the explorer's backend over a longer window. This line shows the median for
-// transactions whose block landed in the last 60 s of block time: block time minus the creation time the sender's
-// wallet wrote. Wallets set that time themselves, so it is approximate. Needs at least 5 transactions.
-let ttfcSub = 'median', ttfc60 = null;
-function renderTtfcSub() {
-  $('s-ttfc-s').innerHTML = ttfcSub + (ttfc60 ? '<br>last 60 s: <b>' + fmt(ttfc60.m, 1) + '</b> s <span title="transactions counted">(' + fmt(ttfc60.n) + ' tx)</span>' : '');
-}
-async function pullTtfc60() {
-  const d = await gql('{ transactions(first: 200) { edges { node { cmd { meta { creationTime } } result { ... on TransactionResult { block { creationTime } } } } } } }');
-  const rows = d.transactions.edges.map(e => ({c: Date.parse(e.node.cmd.meta.creationTime), b: Date.parse(e.node.result?.block?.creationTime)})).filter(x => isFinite(x.c) && isFinite(x.b));
-  if (!rows.length) { ttfc60 = null; return renderTtfcSub(); }
-  const newest = Math.max(...rows.map(x => x.b));
-  const v = rows.filter(x => x.b > newest - 60000).map(x => (x.b - x.c) / 1000).filter(x => x >= 0 && x < 3600).sort((a, b) => a - b);
-  ttfc60 = v.length >= 5 ? {m: v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2, n: v.length} : null;
-  renderTtfcSub();
-}
-
 /* ---------- data files from this site ---------- */
 async function pullFiles() {
-  const [ttfc, tx24, bt, orph] = await Promise.allSettled(['ttfc', 'tx24h', 'avgblocktime', 'orphans24h'].map(f => getData(f)));
-  if (ttfc.status === 'fulfilled') {
-    const [m, p] = ttfc.value.t.trim().split(/\r?\n/).map(parseFloat), old = ttfc.value.age > CFG.staleMs;
-    if (!isNaN(m)) {
-      $('s-ttfc').innerHTML = fmt(m / 1000, 1) + '<small>s</small>'; $('s-ttfc').classList.toggle('dim', old);
-      ttfcSub = old ? '<span class="paused">' + paused(ttfc.value.age) + '</span>' : isNaN(p) ? 'median' : 'median · p90 ' + fmt(p / 1000, 1) + ' s'; renderTtfcSub();
-    }
-  }
+  const [tx24, bt, orph] = await Promise.allSettled(['tx24h', 'avgblocktime', 'orphans24h'].map(f => getData(f)));
   if (bt.status === 'fulfilled') {
     const v = parseFloat(bt.value.t), old = bt.value.age > CFG.staleMs;
     if (!isNaN(v)) { $('s-bt').innerHTML = fmt(v, 1) + '<small>s</small>'; $('s-bt').classList.toggle('dim', old); setSub('s-bt-s', old ? paused(bt.value.age) : 'network average', old); }
@@ -1403,7 +1374,6 @@ pullBlocks(200).catch(() => {}).finally(() => {
   every(pullMix, 60000, () => { $('mix-list').innerHTML = '<li class="err">Recent transactions are unavailable right now.</li>'; });
 });
 every(pullFiles, 30000);
-every(pullTtfc60, 15000, () => { ttfc60 = null; renderTtfcSub(); });
 every(pullNode, 10000, () => setStatus());
 every(pullNetwork, 120000, () => { hrIndexer = null; renderHashrate(); });
 every(pullReward, 600000);
