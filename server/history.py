@@ -5,10 +5,10 @@ Every run (every 10 minutes) appends one point and keeps the last 7 days (1,008 
     tps   transactions per second over the newest 10 minutes of blocks (GraphQL indexer)
     bt    average block time over the newest 20 blocks on each chain, in seconds (Chainweb node)
     hr    network hashrate from the newest block's difficulty on each chain, in H/s (Chainweb node)
-    ttfc  median time to first confirmation in seconds, from the site's own /data/ttfc file
+    tx24  transactions in the last 24 hours, from the site's own /data/tx24h file (nexus-chain-stats)
 A value that cannot be read this run is stored as null, so one failing source never stops the others.
 
-Output (OUT): {"t": [unix seconds...], "tps": [...], "bt": [...], "hr": [...], "ttfc": [...]}
+Output (OUT): {"t": [unix seconds...], "tps": [...], "bt": [...], "hr": [...], "tx24": [...]}
 written atomically. Standard library only. Settings come from environment variables (see below).
 """
 import base64
@@ -21,15 +21,15 @@ import time
 import urllib.request
 
 NODE = os.environ.get("NODE", "https://api.chainweb-community.org/chainweb/0.0/mainnet01").rstrip("/")
-# Indexers tried in order (comma-separated): Kadena Nexus's own first, chaddex as backup.
-GQLS = [u.strip() for u in os.environ.get("GQL", "https://kadenascan.com/api/public/graphql,https://graphql.chaddex.com/graphql/v0").split(",") if u.strip()]
+# Indexers tried in order (comma-separated). KadenaScan is Kadena Nexus's own; chaddex was shut down (Dec 2026).
+GQLS = [u.strip() for u in os.environ.get("GQL", "https://kadenascan.com/api/public/graphql").split(",") if u.strip()]
 DATA = os.environ.get("DATA", "/home/zero/monitor/dist/data")
 OUT = os.environ.get("OUT", os.path.join(DATA, "history.json"))
 KEEP = int(os.environ.get("KEEP", str(7 * 24 * 6)))   # points kept: 7 days at one point every 10 minutes
 WINDOW = 600                                           # seconds of blocks for tps
 SPAN = 20                                              # blocks per chain for bt
 UA = "KadenaNexus-history/1 (+https://nodes.kadena.ws)"
-KEYS = ("tps", "bt", "hr", "ttfc")
+KEYS = ("tps", "bt", "hr", "tx24")
 
 
 def get(url, data=None, accept="application/json"):
@@ -101,11 +101,11 @@ def chain_stats():
     return (round(sum(bts) / len(bts), 2) if bts else None), (round(hr) if hr else None)
 
 
-def ttfc():
-    with open(os.path.join(DATA, "ttfc")) as f:
-        if time.time() - os.fstat(f.fileno()).st_mtime > 900:   # a stopped tracker must not look live
+def tx24():
+    with open(os.path.join(DATA, "tx24h")) as f:
+        if time.time() - os.fstat(f.fileno()).st_mtime > 900:   # a stopped job must not look live
             return None
-        return round(float(f.readline()) / 1000, 1)
+        return int(f.readline())
 
 
 def safe(fn):
@@ -127,7 +127,7 @@ def main():
     for k in KEYS:                      # repair columns of a different length
         h[k] = (h[k] + [None] * n)[:n]
     stats = safe(chain_stats) or (None, None)
-    point = {"t": int(time.time()), "tps": safe(tps), "bt": stats[0], "hr": stats[1], "ttfc": safe(ttfc)}
+    point = {"t": int(time.time()), "tps": safe(tps), "bt": stats[0], "hr": stats[1], "tx24": safe(tx24)}
     for k in ("t",) + KEYS:
         h[k] = (h[k] + [point[k]])[-KEEP:]
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT) or ".", prefix=".history.")
