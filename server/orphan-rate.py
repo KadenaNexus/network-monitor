@@ -45,20 +45,35 @@ def get(url, accept="application/json;blockheader-encoding=object", tries=3):
             time.sleep(3 * (i + 1))
 
 
-def heights(chain, lo, hi):
-    """Count headers per height on one chain for lo..hi (inclusive), following the node's paging."""
-    counts, nxt = {}, None
-    while True:
-        q = {"minheight": lo, "maxheight": hi, "limit": 1000}
-        if nxt:
-            q["next"] = nxt
-        page = get(f"{NODE}/chain/{chain}/header?{urllib.parse.urlencode(q)}")
+def heights(chain, lo, hi, step=200):
+    """Count headers per height on one chain for lo..hi (inclusive).
+
+    The public API sits behind several nodes, and a paging token ("next") from one node can
+    404 on another (it names a block hash, which may be an orphan only the first node kept).
+    So the range is read in small height slices that fit in one page (the node returns a "next"
+    token even when a page is complete, so a FULL page is the overflow signal), and a slice that
+    fills a page is split in half instead of being paged.
+    """
+    counts = {}
+    a = lo
+    while a <= hi:
+        b = min(hi, a + step - 1)
+        q = {"minheight": a, "maxheight": b, "limit": 1000}
+        for attempt in range(6):
+            page = get(f"{NODE}/chain/{chain}/header?{urllib.parse.urlencode(q)}")
+            got = {int(h["height"]) for h in page.get("items", [])}
+            # A lagging node behind the load balancer returns fewer heights; ask again.
+            if len(got) >= b - a + 1 or len(page.get("items", [])) >= 1000:
+                break
+            time.sleep(2)
+        if len(page.get("items", [])) >= 1000 and b > a:   # full page: may be cut off, split it
+            step = max(1, (b - a + 1) // 2)
+            continue
         for h in page.get("items", []):
             k = str(int(h["height"]))
             counts[k] = counts.get(k, 0) + 1
-        nxt = page.get("next")
-        if not nxt:
-            return counts
+        a = b + 1
+    return counts
 
 
 def load_state():
@@ -99,6 +114,13 @@ def main():
         done = s.get("done")
         lo = start if done is None or done < start else max(start, min(done, tip) - RECHECK + 1)
         fresh = heights(c, lo, tip)
+        if fresh:
+            # If the node that answered was behind the cut, end this chain's window at the
+            # newest height it actually returned, so the window stays complete.
+            top = max(int(k) for k in fresh)
+            if top < tip:
+                tip, start = top, top - WINDOW + 1
+                counts = {k: v for k, v in counts.items() if start <= int(k) <= tip}
         for k in [k for k in counts if int(k) >= lo]:
             del counts[k]
         counts.update(fresh)
