@@ -332,7 +332,7 @@ footer a:hover{color:var(--sand)}
      "name": "What is Kadena's block time?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Each chain targets one block every 30 seconds. With 20 chains, the network as a whole produces around 40 blocks a minute. The Block time figure at the top shows the live network average."
+      "text": "Each chain targets one block every 30 seconds. With 20 chains, the network as a whole produces around 40 blocks a minute. The Block time figure at the top shows the average time between blocks on each chain over its last 20 blocks, refreshed every 10 minutes."
      }
     },
     {
@@ -340,7 +340,7 @@ footer a:hover{color:var(--sand)}
      "name": "How fast is a Kadena transaction confirmed?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Each chain adds a block about every 30 seconds, so a transaction is usually included within the next block or two; the Block time figure at the top shows the live average. How many further blocks you wait for after that is up to the app or exchange."
+      "text": "Each chain adds a block about every 30 seconds, so a transaction is usually included within the next block or two; the Block time figure at the top shows the recent average per chain. How many further blocks you wait for after that is up to the app or exchange."
      }
     },
     {
@@ -544,8 +544,8 @@ footer a:hover{color:var(--sand)}
       <div class="intro"><h2 id="faq-title">Questions about the Kadena network</h2><p>Short answers to what people most often ask about Kadena mainnet, pointing to the live figure on this page where there is one.</p></div>
       <div class="method">
         <div><h3>How many chains does Kadena have?</h3><p>Kadena mainnet runs 20 chains in parallel. Each chain is braided to three others, so every block also references the latest blocks on its neighbors. The Chains section above shows all 20 live.</p></div>
-        <div><h3>What is Kadena's block time?</h3><p>Each chain targets one block every 30 seconds. With 20 chains, the network as a whole produces around 40 blocks a minute. The Block time figure at the top shows the live network average.</p></div>
-        <div><h3>How fast is a Kadena transaction confirmed?</h3><p>Each chain adds a block about every 30 seconds, so a transaction is usually included within the next block or two; the Block time figure at the top shows the live average. How many further blocks you wait for after that is up to the app or exchange.</p></div>
+        <div><h3>What is Kadena's block time?</h3><p>Each chain targets one block every 30 seconds. With 20 chains, the network as a whole produces around 40 blocks a minute. The Block time figure at the top shows the average time between blocks on each chain over its last 20 blocks, refreshed every 10 minutes.</p></div>
+        <div><h3>How fast is a Kadena transaction confirmed?</h3><p>Each chain adds a block about every 30 seconds, so a transaction is usually included within the next block or two; the Block time figure at the top shows the recent average per chain. How many further blocks you wait for after that is up to the app or exchange.</p></div>
         <div><h3>How many transactions per second does Kadena handle?</h3><p>The Throughput figure shows the live rate, counted over the last 3 minutes. The transaction mix section shows which contract functions those transactions call and how many distinct senders are behind them. For capacity: in our <a href="https://kadena.ws/tps/">mainnet stress test</a> Kadena took 1,000 transactions per second for three minutes and processed 408 TPS at its busiest height, with all 20 chains full at once.</p></div>
         <div><h3>Where are Kadena nodes located?</h3><p>The node map shows public Chainweb nodes found by a network crawler, placed by IP location, with whether each is in sync. Kadena Nexus runs one of them in Jeddah, Saudi Arabia.</p></div>
         <div><h3>Is this a Kadena block explorer?</h3><p>No. It is a live view of how the Kadena network is doing as a whole. To look up a specific account or transaction, use a Kadena block explorer such as the <a href="https://explorer.chainweb-community.org/">community Chainweb explorer</a> or <a href="https://kadenascan.com/">KadenaScan</a>. The former explorer at explorer.kadena.io is no longer online. The monitor is free and needs no account or wallet.</p></div>
@@ -820,6 +820,15 @@ async function pullHistory() {
     el.hidden = !s; if (!s) return;
     el.innerHTML = s + `<div class="cap"><span>${label}</span><span>${f(Math.min(...nums))} – ${f(Math.max(...nums))}</span></div>`;
   };
+  {
+    // Headline block time: newest point from the node (average of the last 20 blocks per chain).
+    let i = (h.bt || []).length - 1; while (i >= 0 && (h.bt[i] == null || !isFinite(h.bt[i]))) i--;
+    if (i >= 0) {
+      const age = Date.now() - h.t[i] * 1000, stale = age > 45 * 60 * 1000;
+      $('s-bt').innerHTML = fmt(h.bt[i], 1) + '<small>s</small>'; $('s-bt').classList.toggle('dim', stale);
+      setSub('s-bt-s', stale ? paused(age) : 'per chain, last 20 blocks', stale);
+    }
+  }
   show('tps', 144, '24h', v => fmt(v, 2));
   show('bt', 144, '24h', v => fmt(v, 1) + ' s');
   show('tx24', 144, '24h', v => fmt(v, 0));
@@ -1030,11 +1039,9 @@ $('share').addEventListener('click', () => shareImage().catch(() => alert('Could
 
 /* ---------- data files from this site ---------- */
 async function pullFiles() {
-  const [tx24, bt, orph] = await Promise.allSettled(['tx24h', 'avgblocktime', 'orphans24h'].map(f => getData(f)));
-  if (bt.status === 'fulfilled') {
-    const v = parseFloat(bt.value.t), old = bt.value.age > CFG.staleMs;
-    if (!isNaN(v)) { $('s-bt').innerHTML = fmt(v, 1) + '<small>s</small>'; $('s-bt').classList.toggle('dim', old); setSub('s-bt-s', old ? paused(bt.value.age) : 'network average', old); }
-  }
+  // Block time comes from history.json (measured on the Chainweb node, see pullHistory),
+  // not from avgblocktime: that legacy file showed about half the real per-chain time.
+  const [tx24, orph] = await Promise.allSettled(['tx24h', 'orphans24h'].map(f => getData(f)));
   if (tx24.status === 'fulfilled') {
     const lines = tx24.value.t.trim().split(/\r?\n/), total = parseFloat(lines[0]), next = Array(N).fill(null), old = tx24.value.age > CFG.staleMs;
     for (const l of lines.slice(1)) { const [c, v] = l.trim().split(/\s+/).map(Number); if (Number.isInteger(c) && c >= 0 && c < N && isFinite(v)) next[c] = v; }
